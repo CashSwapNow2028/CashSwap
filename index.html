@@ -278,7 +278,7 @@ form.addEventListener("submit", async function(e) {
   const email = form.elements["email"].value;
   const message = form.elements["message"].value;
 
-  const { error } = await supabase
+  const { error } = await supabaseClient
     .from("contact_messages")
     .insert([{ name, email, message }]);
 
