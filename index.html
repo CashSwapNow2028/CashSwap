@@ -265,6 +265,31 @@ result.innerHTML=
 "<br><strong>Estimated Cash:</strong> $"+payout.toFixed(2);
 }
 </script>
-</body>
+<script>
+const form = document.getElementById("contact-form");
+const status = document.getElementById("contact-status");
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  status.textContent = "Sending...";
+
+  const name = form.elements["name"].value;
+  const email = form.elements["email"].value;
+  const message = form.elements["message"].value;
+
+  const { error } = await supabase
+    .from("contact_messages")
+    .insert([{ name, email, message }]);
+
+  if (error) {
+    status.textContent = "Message failed: " + error.message;
+  } else {
+    status.textContent = "Message sent successfully!";
+    form.reset();
+  }
+});
+</script>
+  </body>
 </html>
 
