@@ -68,6 +68,59 @@ button{width:100%;padding:16px;margin-top:22px;background:#10b981;color:#062b20;
   </div>
 </section>
 
+<section id="gift-card-submission" style="padding:40px 20px;background:#101010;color:white;text-align:center;">
+  <h2>Exchange Your Gift Card with CashSwap</h2>
+  <p>Submit your gift card for review and see your estimated payout.</p>
+
+  <div style="max-width:500px;margin:20px auto;padding:24px;border:1px solid #444;border-radius:15px;">
+    <label for="gift-brand">Choose Gift Card Brand</label>
+    <select id="gift-brand" style="display:block;width:100%;padding:12px;margin:12px 0;border-radius:8px;">
+      <option value="">Select a brand</option>
+      <option>Amazon</option>
+      <option>Walmart</option>
+      <option>Target</option>
+      <option>Apple</option>
+      <option>Google Play</option>
+      <option>Best Buy</option>
+      <option>Other</option>
+    </select>
+
+    <label for="gift-amount">Gift Card Balance ($)</label>
+    <input id="gift-amount" type="number" min="0" step="0.01" placeholder="Enter amount" style="display:block;width:100%;padding:12px;margin:12px 0;box-sizing:border-box;border-radius:8px;">
+
+    <div style="background:#202020;padding:16px;border-radius:10px;margin-top:18px;">
+      <p>CashSwap fee: <strong>5%</strong></p>
+      <p>Estimated payout: <strong id="gift-payout">$0.00</strong></p>
+    </div>
+
+    <button type="button" id="gift-calculate" style="padding:13px 22px;margin-top:18px;border:0;border-radius:8px;background:#16a34a;color:white;">
+      Calculate My Payout
+    </button>
+
+    <p id="gift-message" style="font-size:13px;color:#bbb;">
+      This is an estimate only. No gift card is being redeemed or paid out.
+    </p>
+  </div>
+</section>
+
+<script>
+document.getElementById("gift-calculate").addEventListener("click", function () {
+  const amount = Number(document.getElementById("gift-amount").value);
+  const brand = document.getElementById("gift-brand").value;
+  const payout = document.getElementById("gift-payout");
+  const message = document.getElementById("gift-message");
+
+  if (!brand || !Number.isFinite(amount) || amount <= 0) {
+    message.textContent = "Please select a gift card brand and enter a valid balance.";
+    payout.textContent = "$0.00";
+    return;
+  }
+
+  payout.textContent = "$" + (amount * 0.95).toFixed(2);
+  message.textContent = "Estimate only: CashSwap deducts 5%. Actual acceptance and payout require verification.";
+});
+</script>
+
   <body>
 <header>
 <h1>CashSwap</h1>
