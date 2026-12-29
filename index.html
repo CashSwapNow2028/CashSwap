@@ -195,7 +195,18 @@ document.getElementById("gift-calculate").addEventListener("click", function () 
     Do not submit gift card numbers, PINs, passwords, or bank details through this preview.
   </p>
 </section>
+<section id="contact" style="padding:40px 20px;max-width:600px;margin:auto;">
+  <h2>Contact CashSwap</h2>
+  <p>Have a question? Send us a message.</p>
 
+  <form id="contact-form">
+    <input name="name" type="text" placeholder="Your Name" required style="width:100%;padding:12px;margin:8px 0;">
+    <input name="email" type="email" placeholder="Your Email" required style="width:100%;padding:12px;margin:8px 0;">
+    <textarea name="message" placeholder="Your Message" required style="width:100%;padding:12px;margin:8px 0;"></textarea>
+    <button type="submit">Send Message</button>
+    <p id="contact-status"></p>
+  </form>
+</section>
   <body>
 <header>
 <h1>CashSwap</h1>
