@@ -4,292 +4,341 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CashSwap - Gift Card Exchange</title>
+<title>CashSwap | Gift Card Exchange</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#101827;color:white}
-header{padding:24px;text-align:center;background:#087f5b}
-header h1{margin:0;font-size:32px}
-header p{margin-bottom:0}
-main{max-width:480px;margin:30px auto;padding:20px}
-.card{background:#1e293b;padding:24px;border-radius:16px}
-label{display:block;margin-top:18px;margin-bottom:8px}
-input,select{width:100%;padding:14px;border:0;border-radius:8px;font-size:16px}
-button{width:100%;padding:16px;margin-top:22px;background:#10b981;color:#062b20;border:0;border-radius:8px;font-size:17px;font-weight:bold}
-.result{margin-top:20px;padding:15px;background:#123c34;border-radius:10px}
-.small{color:#cbd5e1;font-size:13px;line-height:1.5}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#0b1220;
+ color:white;
+ line-height:1.6;
+}
+header{
+ background:#087f5b;
+ padding:28px 18px;
+ text-align:center;
+}
+header h1{font-size:36px;margin:0}
+header p{margin:5px 0}
+nav{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:18px;
+ padding:15px;
+ background:#111c2e;
+}
+nav a{color:white;text-decoration:none;font-weight:bold}
+main{max-width:850px;margin:auto;padding:20px}
+section{
+ background:#172438;
+ padding:25px;
+ margin:22px 0;
+ border-radius:15px;
+}
+h2{color:#34d399}
+h3{color:#6ee7b7}
+label{display:block;margin:14px 0 6px}
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:8px;
+ font-size:16px;
+ margin-bottom:8px;
+}
+button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:8px;
+ background:#10b981;
+ color:#062b20;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:12px;
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+.card{
+ border:1px solid #526176;
+ border-radius:12px;
+ padding:18px;
+ margin:15px 0;
+}
+.result{
+ background:#0b3b30;
+ padding:15px;
+ border-radius:9px;
+ margin-top:15px;
+}
+.small{font-size:12px;color:#bdc9d8}
+footer{
+ text-align:center;
+ padding:25px;
+ background:#080e18;
+ color:#bdc9d8;
+}
 </style>
 </head>
 
-<section id="cashswap-cards" style="padding:40px 20px;text-align:center;background:#111;color:white;">
-  <h2>Introducing CashSwap Cards</h2>
-  <p>Receive your approved CashSwap payouts through your CashSwap card.</p>
+<body>
 
-  <div style="max-width:500px;margin:25px auto;padding:20px;border:1px solid #555;border-radius:15px;">
-    <h3>Virtual CashSwap Card</h3>
-    <p>Access your virtual card through your CashSwap account.</p>
-    <strong>FREE</strong>
-  </div>
-
-  <div style="max-width:500px;margin:25px auto;padding:20px;border:1px solid #555;border-radius:15px;">
-    <h3>Physical CashSwap Card</h3>
-    <p>Request a standard card and have it mailed to your home.</p>
-    <strong>First standard card: FREE</strong>
-    <p>Customized card: <strong>$10</strong></p>
-  </div>
-
-  <p style="font-size:12px;color:#bbb;">
-    Card services and payouts are planned features and are not yet available.
-  </p>
-</section>
-
-
-<section id="cashswap-account" style="padding:40px 20px;background:#080808;color:white;text-align:center;">
-  <h2>Your CashSwap Account</h2>
-  <p>Manage your gift card exchanges and CashSwap cards in one place.</p>
-
-  <div style="max-width:500px;margin:20px auto;padding:24px;border:1px solid #444;border-radius:15px;">
-    <h3>Customer Account</h3>
-    <p>Create an account to manage your CashSwap activity.</p>
-    <button disabled style="padding:12px 22px;border:0;border-radius:8px;background:#555;color:white;">
-      Account Registration Coming Soon
-    </button>
-    <p style="font-size:12px;color:#bbb;">
-      Secure registration and account services are not active yet.
-    </p>
-  </div>
-
-  <div style="max-width:500px;margin:20px auto;padding:24px;border:1px solid #444;border-radius:15px;">
-    <h3>Account Features</h3>
-    <p>✓ View your virtual CashSwap card</p>
-    <p>✓ Request a physical card by mail</p>
-    <p>✓ Track gift card submissions</p>
-    <p>✓ View approved payouts and account balance</p>
-  </div>
-</section>
-
-<section id="gift-card-submission" style="padding:40px 20px;background:#101010;color:white;text-align:center;">
-  <h2>Exchange Your Gift Card with CashSwap</h2>
-  <p>Submit your gift card for review and see your estimated payout.</p>
-
-  <div style="max-width:500px;margin:20px auto;padding:24px;border:1px solid #444;border-radius:15px;">
-    <label for="gift-brand">Choose Gift Card Brand</label>
-    <select id="gift-brand" style="display:block;width:100%;padding:12px;margin:12px 0;border-radius:8px;">
-      <option value="">Select a brand</option>
-      <option>Amazon</option>
-      <option>Walmart</option>
-      <option>Target</option>
-      <option>Apple</option>
-      <option>Google Play</option>
-      <option>Best Buy</option>
-      <option>Other</option>
-    </select>
-
-    <label for="gift-amount">Gift Card Balance ($)</label>
-    <input id="gift-amount" type="number" min="0" step="0.01" placeholder="Enter amount" style="display:block;width:100%;padding:12px;margin:12px 0;box-sizing:border-box;border-radius:8px;">
-
-    <div style="background:#202020;padding:16px;border-radius:10px;margin-top:18px;">
-      <p>CashSwap fee: <strong>5%</strong></p>
-      <p>Estimated payout: <strong id="gift-payout">$0.00</strong></p>
-    </div>
-
-    <button type="button" id="gift-calculate" style="padding:13px 22px;margin-top:18px;border:0;border-radius:8px;background:#16a34a;color:white;">
-      Calculate My Payout
-    </button>
-
-    <p id="gift-message" style="font-size:13px;color:#bbb;">
-      This is an estimate only. No gift card is being redeemed or paid out.
-    </p>
-  </div>
-</section>
-
-<script>
-document.getElementById("gift-calculate").addEventListener("click", function () {
-  const amount = Number(document.getElementById("gift-amount").value);
-  const brand = document.getElementById("gift-brand").value;
-  const payout = document.getElementById("gift-payout");
-  const message = document.getElementById("gift-message");
-
-  if (!brand || !Number.isFinite(amount) || amount <= 0) {
-    message.textContent = "Please select a gift card brand and enter a valid balance.";
-    payout.textContent = "$0.00";
-    return;
-  }
-
-  payout.textContent = "$" + (amount * 0.95).toFixed(2);
-  message.textContent = "Estimate only: CashSwap deducts 5%. Actual acceptance and payout require verification.";
-});
-</script>
-
-<section id="cashswap-tracking" style="padding:40px 20px;background:#080808;color:white;text-align:center;">
-  <h2>Track Your Gift Card Submission</h2>
-  <p>Keep track of your CashSwap gift card exchange.</p>
-
-  <div style="max-width:500px;margin:20px auto;padding:24px;border:1px solid #444;border-radius:15px;">
-    <h3>Submission Status</h3>
-    <p style="color:#facc15;">PENDING REVIEW</p>
-    <p>Your gift card submission will appear here once secure submission services are available.</p>
-  </div>
-
-  <div style="max-width:500px;margin:20px auto;padding:24px;border:1px solid #444;border-radius:15px;">
-    <h3>Payout Status</h3>
-    <p style="color:#60a5fa;">AWAITING VERIFICATION</p>
-    <p>Approved payouts will be displayed here once payment services are connected.</p>
-  </div>
-
-  <p style="font-size:12px;color:#aaa;">
-    Tracking is a preview. No real gift card submissions or payouts are processed yet.
-  </p>
-</section>
-
-<section id="cashswap-security" style="padding:40px 20px;background:#111;color:white;text-align:center;">
-  <h2>CashSwap Security & Trust</h2>
-  <p>Your trust matters to us. Here's how our exchange process is designed.</p>
-
-  <div style="max-width:550px;margin:20px auto;text-align:left;padding:20px;border:1px solid #444;border-radius:14px;">
-    <h3>Gift Card Review</h3>
-    <p>Gift cards must be reviewed and verified before an exchange can be approved.</p>
-
-    <h3>Customer Privacy</h3>
-    <p>We will use secure systems to protect customer account and payment information before accepting real submissions.</p>
-
-    <h3>Clear Service Fee</h3>
-    <p>CashSwap's planned service fee is 5% of the approved gift card value.</p>
-
-    <h3>Payment Approval</h3>
-    <p>Payouts will only be issued after gift card verification and approval.</p>
-
-    <h3>Rejected Submissions</h3>
-    <p>Customers will be informed if a gift card cannot be accepted.</p>
-  </div>
-
-  <p style="font-size:12px;color:#aaa;">
-    CashSwap is under development. Live verification, account security, and payout services are not yet active.
-  </p>
-</section>
-
-<section id="cashswap-support" style="padding:40px 20px;background:#080808;color:white;text-align:center;">
-  <h2>CashSwap Customer Support</h2>
-  <p>We're here to help with your CashSwap questions.</p>
-
-  <div style="max-width:500px;margin:20px auto;padding:24px;border:1px solid #444;border-radius:15px;">
-    <h3>How Can We Help?</h3>
-
-    <label for="support-topic">Choose a topic</label>
-    <select id="support-topic" style="display:block;width:100%;padding:12px;margin:12px 0;">
-      <option>Gift Card Submission</option>
-      <option>Gift Card Verification</option>
-      <option>CashSwap Account</option>
-      <option>Virtual or Physical Card</option>
-      <option>Customized $10 Card</option>
-      <option>Payout Questions</option>
-      <option>Other</option>
-    </select>
-
-    <p style="font-size:13px;color:#bbb;">
-      Customer support messaging will be activated once secure message storage is connected.
-    </p>
-  </div>
-
-  <p style="font-size:12px;color:#aaa;">
-    Do not submit gift card numbers, PINs, passwords, or bank details through this preview.
-  </p>
-</section>
-<section id="contact" style="padding:40px 20px;max-width:600px;margin:auto;">
-  <h2>Contact CashSwap</h2>
-  <p>Have a question? Send us a message.</p>
-
-  <form id="contact-form">
-    <input name="name" type="text" placeholder="Your Name" required style="width:100%;padding:12px;margin:8px 0;">
-    <input name="email" type="email" placeholder="Your Email" required style="width:100%;padding:12px;margin:8px 0;">
-    <textarea name="message" placeholder="Your Message" required style="width:100%;padding:12px;margin:8px 0;"></textarea>
-    <button type="submit">Send Message</button>
-    <p id="contact-status"></p>
-  </form>
-</section>
-  <body>
 <header>
 <h1>CashSwap</h1>
-<p>Turn your gift cards into cash.</p>
+<p>Turn Your Gift Cards Into Cash.</p>
+<p>Simple. Secure. Convenient.</p>
 </header>
+
+<nav>
+<a href="#exchange">Exchange</a>
+<a href="#cards">CashSwap Cards</a>
+<a href="#account">Account</a>
+<a href="#tracking">Tracking</a>
+<a href="#contact">Contact</a>
+</nav>
+
 <main>
-<div class="card">
+
+<section>
+<h2>Welcome to CashSwap</h2>
+<p>CashSwap is designed to help customers exchange eligible gift cards for cash payouts after verification and approval.</p>
+<p>Calculate your estimated payout and learn about our upcoming services.</p>
+</section>
+
+<section id="exchange">
 <h2>Exchange Your Gift Card</h2>
 <p>Calculate your estimated payout.</p>
 
-<label>Gift Card Brand</label>
+<label for="brand">Gift Card Brand</label>
 <select id="brand">
+<option value="">Select a brand</option>
 <option>Amazon</option>
 <option>Walmart</option>
 <option>Target</option>
 <option>Apple</option>
+<option>Google Play</option>
+<option>Best Buy</option>
 <option>Visa</option>
 <option>Other</option>
 </select>
 
-<label>Gift Card Balance ($)</label>
-<input id="amount" type="number" min="1" step="0.01" placeholder="Enter card balance">
-
-<label>Payout Method</label>
-<select id="payout">
-<option>Bank Transfer</option>
-<option>Debit Card</option>
-</select>
-
-<button onclick="calculate()">Calculate My Cash</button>
+<label for="amount">Gift Card Balance ($)</label>
+<input id="amount" type="number" min="0.01" step="0.01"
+placeholder="Enter your balance">
 
 <div class="result" id="result">
 Your estimated payout will appear here.
 </div>
 
-<p class="small">CashSwap charges a 5% service fee. This is an estimate, not a guaranteed offer. No gift card information is collected or transferred by this prototype.</p>
+<button type="button" onclick="calculatePayout()">
+Calculate My Cash
+</button>
+
+<p class="small">
+CashSwap's planned service fee is 5%.
+Estimates are not guaranteed offers. No gift card is redeemed here.
+</p>
+</section>
+
+<section id="cards">
+<h2>Introducing CashSwap Cards</h2>
+<p>Receive approved CashSwap payouts through your CashSwap card when card services become available.</p>
+
+<div class="card">
+<h3>Virtual CashSwap Card</h3>
+<p>Access your virtual card through your customer account.</p>
+<strong>FREE</strong>
 </div>
+
+<div class="card">
+<h3>Physical CashSwap Card</h3>
+<p>Request a standard card delivered to your home.</p>
+<p><strong>First standard card: FREE</strong></p>
+<p><strong>Customized card: $10</strong></p>
+</div>
+
+<p class="small">Card services are planned features and are not yet active.</p>
+</section>
+
+<section id="account">
+<h2>Your CashSwap Account</h2>
+<p>Manage your CashSwap activity in one place.</p>
+
+<div class="card">
+<h3>Customer Registration</h3>
+<p>Create an account to manage your exchanges and cards.</p>
+<button disabled>Account Registration Coming Soon</button>
+</div>
+
+<div class="card">
+<h3>Planned Account Features</h3>
+<p>✓ View virtual CashSwap card</p>
+<p>✓ Request physical card by mail</p>
+<p>✓ Track gift card submissions</p>
+<p>✓ View approved payouts</p>
+<p>✓ View account balance</p>
+</div>
+</section>
+
+<section id="tracking">
+<h2>Gift Card Submission Tracking</h2>
+
+<div class="card">
+<h3>Submission Status</h3>
+<p>Pending Review</p>
+<p class="small">Live submission tracking will be available when processing services are connected.</p>
+</div>
+
+<div class="card">
+<h3>Payout Status</h3>
+<p>Awaiting Verification</p>
+<p class="small">No real payouts are currently processed.</p>
+</div>
+</section>
+
+<section id="security">
+<h2>Security & Trust</h2>
+<div class="card">
+<h3>Gift Card Verification</h3>
+<p>Eligible gift cards must be reviewed before approval.</p>
+
+<h3>Customer Privacy</h3>
+<p>Customer information must be protected through secure systems.</p>
+
+<h3>Clear Service Fee</h3>
+<p>Planned service fee: 5% of approved gift card value.</p>
+
+<h3>Payment Approval</h3>
+<p>Payouts require verification and approval.</p>
+</div>
+</section>
+
+<section id="support">
+<h2>Customer Support</h2>
+<p>Have questions about CashSwap?</p>
+<p>Use the contact form below to reach us.</p>
+</section>
+
+<section id="contact">
+<h2>Contact CashSwap</h2>
+<p>Send us a message.</p>
+
+<form id="contact-form">
+<label for="name">Your Name</label>
+<input id="name" name="name" type="text"
+placeholder="Your Name" required>
+
+<label for="email">Your Email</label>
+<input id="email" name="email" type="email"
+placeholder="Your Email" required>
+
+<label for="message">Your Message</label>
+<textarea id="message" name="message"
+placeholder="How can we help?" rows="5" required></textarea>
+
+<button id="send-button" type="submit">Send Message</button>
+<p id="contact-status" role="status"></p>
+</form>
+
+<p class="small">
+Never send gift card numbers, PINs, passwords, or bank details through this form.
+</p>
+</section>
+
 </main>
 
-<script>
-function calculate(){
-const amount=Number(document.getElementById("amount").value);
-const result=document.getElementById("result");
+<footer>
+<p><strong>CashSwap</strong></p>
+<p>Making Gift Card Exchanges Simple.</p>
+<p>© 2026 CashSwap. All rights reserved.</p>
+</footer>
 
-if(!Number.isFinite(amount)||amount<=0){
-result.textContent="Please enter a valid gift card balance.";
-return;
+<script>
+// GIFT CARD CALCULATOR
+
+function calculatePayout(){
+ const brand=document.getElementById("brand").value;
+ const amount=Number(document.getElementById("amount").value);
+ const result=document.getElementById("result");
+
+ if(!brand || !Number.isFinite(amount) || amount<=0){
+  result.textContent="Please select a brand and enter a valid balance.";
+  return;
+ }
+
+ const fee=amount*0.05;
+ const payout=amount-fee;
+
+ result.innerHTML=
+ "<strong>Gift Card:</strong> "+brand+
+ "<br><strong>Card Value:</strong> $"+amount.toFixed(2)+
+ "<br><strong>5% Fee:</strong> $"+fee.toFixed(2)+
+ "<br><strong>Estimated Payout:</strong> $"+payout.toFixed(2)+
+ "<br><br>Estimate only. Verification and approval required.";
 }
 
-const fee=amount*0.05;
-const payout=amount-fee;
+// SUPABASE CONNECTION
 
-result.innerHTML=
-"<strong>Gift Card Value:</strong> $"+amount.toFixed(2)+
-"<br><strong>5% Fee:</strong> $"+fee.toFixed(2)+
-"<br><strong>Estimated Cash:</strong> $"+payout.toFixed(2);
+const SUPABASE_URL="https://rvlwcbhrcazspusntzin.supabase.co";
+const SUPABASE_KEY="PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+
+let supabaseClient=null;
+
+if(window.supabase && SUPABASE_KEY !== "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE"){
+ supabaseClient=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+ );
 }
-</script>
-<script>
-const form = document.getElementById("contact-form");
-const status = document.getElementById("contact-status");
 
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
+// CONTACT FORM
 
-  status.textContent = "Sending...";
+const form=document.getElementById("contact-form");
+const status=document.getElementById("contact-status");
+const sendButton=document.getElementById("send-button");
 
-  const name = form.elements["name"].value;
-  const email = form.elements["email"].value;
-  const message = form.elements["message"].value;
+form.addEventListener("submit",async function(e){
+ e.preventDefault();
 
-  const { error } = await supabaseClient
-    .from("contact_messages")
-    .insert([{ name, email, message }]);
+ if(!supabaseClient){
+  status.textContent="Connection not configured. Please try again later.";
+  return;
+ }
 
-  if (error) {
-    status.textContent = "Message failed: " + error.message;
-  } else {
-    status.textContent = "Message sent successfully!";
-    form.reset();
+ sendButton.disabled=true;
+ sendButton.textContent="Sending...";
+ status.textContent="Connecting...";
+
+ const name=form.elements["name"].value.trim();
+ const email=form.elements["email"].value.trim();
+ const message=form.elements["message"].value.trim();
+
+ try{
+  const {error}=await supabaseClient
+   .from("contact_messages")
+   .insert([{name,email,message}]);
+
+  if(error){
+   throw error;
   }
+
+  status.textContent="Message sent successfully!";
+  form.reset();
+
+ }catch(error){
+  console.error(error);
+  status.textContent="Message could not be sent. Please try again.";
+ }finally{
+  sendButton.disabled=false;
+  sendButton.textContent="Send Message";
+ }
 });
 </script>
-  </body>
-</html>
 
+</body>
+</html>
