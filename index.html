@@ -4,12 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="CashSwap helps customers exchange eligible gift cards for approved cash payouts.">
 <title>CashSwap | Gift Card Exchange</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
  margin:0;
  font-family:Arial,sans-serif;
@@ -19,11 +22,11 @@ body{
 }
 header{
  background:#087f5b;
- padding:28px 18px;
+ padding:30px 18px;
  text-align:center;
 }
-header h1{font-size:36px;margin:0}
-header p{margin:5px 0}
+header h1{font-size:38px;margin:0}
+header p{margin:5px}
 nav{
  display:flex;
  justify-content:center;
@@ -31,8 +34,12 @@ nav{
  gap:18px;
  padding:15px;
  background:#111c2e;
+ position:sticky;
+ top:0;
+ z-index:10;
 }
 nav a{color:white;text-decoration:none;font-weight:bold}
+nav a:hover{color:#34d399}
 main{max-width:850px;margin:auto;padding:20px}
 section{
  background:#172438;
@@ -51,6 +58,7 @@ input,select,textarea{
  font-size:16px;
  margin-bottom:8px;
 }
+textarea{resize:vertical}
 button{
  width:100%;
  padding:14px;
@@ -63,6 +71,7 @@ button{
  cursor:pointer;
  margin-top:12px;
 }
+button:hover{background:#34d399}
 button:disabled{opacity:.6;cursor:not-allowed}
 .card{
  border:1px solid #526176;
@@ -77,6 +86,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
  margin-top:15px;
 }
 .small{font-size:12px;color:#bdc9d8}
+#contact-status{
+ padding:10px 0;
+ overflow-wrap:anywhere;
+}
 footer{
  text-align:center;
  padding:25px;
@@ -107,7 +120,7 @@ footer{
 <section>
 <h2>Welcome to CashSwap</h2>
 <p>CashSwap is designed to help customers exchange eligible gift cards for cash payouts after verification and approval.</p>
-<p>Calculate your estimated payout and learn about our upcoming services.</p>
+<p>Calculate your estimated payout and learn about our services.</p>
 </section>
 
 <section id="exchange">
@@ -128,16 +141,13 @@ footer{
 </select>
 
 <label for="amount">Gift Card Balance ($)</label>
-<input id="amount" type="number" min="0.01" step="0.01"
-placeholder="Enter your balance">
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="Enter your balance">
 
 <div class="result" id="result">
 Your estimated payout will appear here.
 </div>
 
-<button type="button" onclick="calculatePayout()">
-Calculate My Cash
-</button>
+<button type="button" id="calculate-button">Calculate My Cash</button>
 
 <p class="small">
 CashSwap's planned service fee is 5%.
@@ -172,7 +182,7 @@ Estimates are not guaranteed offers. No gift card is redeemed here.
 <div class="card">
 <h3>Customer Registration</h3>
 <p>Create an account to manage your exchanges and cards.</p>
-<button disabled>Account Registration Coming Soon</button>
+<button type="button" disabled>Account Registration Coming Soon</button>
 </div>
 
 <div class="card">
@@ -226,23 +236,24 @@ Estimates are not guaranteed offers. No gift card is redeemed here.
 
 <section id="contact">
 <h2>Contact CashSwap</h2>
-<p>Send us a message.</p>
+<p>Send us a message. We look forward to hearing from you.</p>
 
 <form id="contact-form">
 <label for="name">Your Name</label>
 <input id="name" name="name" type="text"
-placeholder="Your Name" required>
+placeholder="Your Name" maxlength="100" required>
 
 <label for="email">Your Email</label>
 <input id="email" name="email" type="email"
-placeholder="Your Email" required>
+placeholder="Your Email" maxlength="254" required>
 
 <label for="message">Your Message</label>
 <textarea id="message" name="message"
-placeholder="How can we help?" rows="5" required></textarea>
+placeholder="How can we help?" rows="5"
+maxlength="5000" required></textarea>
 
 <button id="send-button" type="submit">Send Message</button>
-<p id="contact-status" role="status"></p>
+<p id="contact-status" role="status" aria-live="polite"></p>
 </form>
 
 <p class="small">
@@ -261,7 +272,7 @@ Never send gift card numbers, PINs, passwords, or bank details through this form
 <script>
 // GIFT CARD CALCULATOR
 
-function calculatePayout(){
+document.getElementById("calculate-button").addEventListener("click",function(){
  const brand=document.getElementById("brand").value;
  const amount=Number(document.getElementById("amount").value);
  const result=document.getElementById("result");
@@ -280,7 +291,7 @@ function calculatePayout(){
  "<br><strong>5% Fee:</strong> $"+fee.toFixed(2)+
  "<br><strong>Estimated Payout:</strong> $"+payout.toFixed(2)+
  "<br><br>Estimate only. Verification and approval required.";
-}
+});
 
 // SUPABASE CONNECTION
 
@@ -289,11 +300,15 @@ const SUPABASE_KEY="sb_publishable_P7bq1oa5Fbb4QPRCcvX0Xg_BoBGtAl3";
 
 let supabaseClient=null;
 
-if(window.supabase && SUPABASE_KEY !== "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE"){
- supabaseClient=window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
- );
+try{
+ if(window.supabase && window.supabase.createClient){
+  supabaseClient=window.supabase.createClient(
+   SUPABASE_URL,
+   SUPABASE_KEY
+  );
+ }
+}catch(error){
+ console.error("Supabase initialization error:",error);
 }
 
 // CONTACT FORM
@@ -306,33 +321,43 @@ form.addEventListener("submit",async function(e){
  e.preventDefault();
 
  if(!supabaseClient){
-  status.textContent="Connection not configured. Please try again later.";
+  status.textContent="Connection unavailable. Please refresh and try again.";
   return;
  }
-
- sendButton.disabled=true;
- sendButton.textContent="Sending...";
- status.textContent="Connecting...";
 
  const name=form.elements["name"].value.trim();
  const email=form.elements["email"].value.trim();
  const message=form.elements["message"].value.trim();
 
+ if(!name || !email || !message){
+  status.textContent="Please complete all fields.";
+  return;
+ }
+
+ sendButton.disabled=true;
+ sendButton.textContent="Sending...";
+ status.textContent="Sending your message...";
+
  try{
   const {error}=await supabaseClient
-   .from("Contact_Messages")
-   .insert([{name,email,message}]);
+   .from("contact_messages")
+   .insert({
+    name:name,
+    email:email,
+    message:message
+   });
 
   if(error){
+   console.error("Supabase contact form error:",error);
    throw error;
   }
 
-  status.textContent="Message sent successfully!";
+  status.textContent="Your message was sent successfully! Thank you for contacting CashSwap.";
   form.reset();
 
  }catch(error){
-  console.error(error);
-  status.textContent="Message could not be sent. Please try again.";
+  console.error("Contact form submission failed:",error);
+  status.textContent="Message could not be sent: "+(error.message || "Please try again later.");
  }finally{
   sendButton.disabled=false;
   sendButton.textContent="Send Message";
