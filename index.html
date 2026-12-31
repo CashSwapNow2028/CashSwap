@@ -1,299 +1,1009 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <meta name="description" content="CashSwap — explore gift card payout estimates and planned CashSwap card services.">
+
 <title>CashSwap</title>
+
+<!-- Supabase JavaScript library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--navy:#071426;--navy2:#10233b;--gold:#f4bd50;--muted:#bdc9d8;--green:#39d69b}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--navy);color:#fff;font-family:Arial,sans-serif;line-height:1.6}
-header,footer{background:#040d19;padding:18px 0}
-.container{width:92%;max-width:1100px;margin:auto}
-.logo{font-size:27px;font-weight:800;color:var(--gold)}
-.logo span{color:#fff}
-nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
-a{color:var(--gold);text-decoration:none}
-a:hover{text-decoration:underline}
-section{padding:48px 0;scroll-margin-top:20px}
-.hero{padding:76px 0;background:linear-gradient(120deg,#173a59,#071426)}
-.hero h1{font-size:clamp(38px,7vw,64px);line-height:1.08;margin:12px 0}
-h2{font-size:32px;line-height:1.2}
-h3{margin-top:0}
-p{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:var(--navy2);border:1px solid #29415d;border-radius:15px;padding:22px}
-button,.btn{background:var(--gold);color:#111;padding:13px 20px;border:0;border-radius:8px;font-weight:bold;cursor:pointer;display:inline-block}
-.btn.secondary{background:transparent;color:var(--gold);border:1px solid var(--gold);margin-left:8px}
-label{display:block;margin-top:10px}
-input,select,textarea{width:100%;padding:13px;margin:7px 0 15px;background:#071426;color:#fff;border:1px solid #38506a;border-radius:8px;font:inherit}
-textarea{min-height:130px;resize:vertical}
-.result{background:#0b3028;padding:18px;border-radius:12px;margin-top:18px}
-.result strong{font-size:34px;color:var(--green)}
-.notice{background:#292719;border:1px solid #665526;padding:14px;border-radius:10px;color:#f5df9d;font-size:13px}
-.status{min-height:24px;margin-top:12px}
-footer p{margin-bottom:0}
-@media(max-width:600px){nav{gap:10px;font-size:14px}.btn.secondary{margin:10px 0 0}.hero{padding:55px 0}}
+:root {
+  --navy: #071426;
+  --navy2: #10233b;
+  --gold: #f4bd50;
+  --muted: #bdc9d8;
+  --green: #39d69b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--navy);
+  color: #fff;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+header, footer {
+  background: #040d19;
+  padding: 18px 0;
+}
+
+.container {
+  width: 92%;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.logo span {
+  color: #fff;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+section {
+  padding: 48px 0;
+  scroll-margin-top: 20px;
+}
+
+.hero {
+  padding: 76px 0;
+  background: linear-gradient(120deg, #173a59, #071426);
+}
+
+.hero h1 {
+  font-size: clamp(38px, 7vw, 64px);
+  line-height: 1.08;
+  margin: 12px 0;
+}
+
+h2 {
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+h3 {
+  margin-top: 0;
+}
+
+p {
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  background: var(--navy2);
+  border: 1px solid #29415d;
+  border-radius: 15px;
+  padding: 22px;
+}
+
+button, .btn {
+  background: var(--gold);
+  color: #111;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 15px;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn.secondary {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  margin-left: 8px;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0 15px;
+  background: #071426;
+  color: #fff;
+  border: 1px solid #38506a;
+  border-radius: 8px;
+  font: inherit;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.result {
+  background: #0b3028;
+  padding: 18px;
+  border-radius: 12px;
+  margin-top: 18px;
+}
+
+.result strong {
+  font-size: 34px;
+  color: var(--green);
+}
+
+.notice {
+  background: #292719;
+  border: 1px solid #665526;
+  padding: 14px;
+  border-radius: 10px;
+  color: #f5df9d;
+  font-size: 13px;
+}
+
+.status {
+  min-height: 24px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.status.success {
+  color: var(--green);
+  font-weight: bold;
+}
+
+.status.error {
+  color: #ff8b8b;
+  font-weight: bold;
+}
+
+.price {
+  color: var(--gold);
+  font-size: 23px;
+  font-weight: bold;
+}
+
+details {
+  background: var(--navy2);
+  border: 1px solid #29415d;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+footer p {
+  margin-bottom: 0;
+}
+
+@media(max-width:600px) {
+  nav {
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .btn.secondary {
+    margin: 10px 0 0;
+  }
+
+  .hero {
+    padding: 55px 0;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <header>
   <div class="container">
     <div class="logo">CASH<span>SWAP</span></div>
+
     <nav aria-label="Main navigation">
-      <a href="#home">Home</a><a href="#calculator">Calculator</a><a href="#how">How It Works</a><a href="#cards">Cards</a><a href="#account">Account</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+      <a href="#home">Home</a>
+      <a href="#calculator">Calculator</a>
+      <a href="#how">How It Works</a>
+      <a href="#cards">Cards</a>
+      <a href="#account">Account</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
     </nav>
   </div>
 </header>
 
 <main>
+
+<!-- HOME -->
 <section class="hero" id="home">
   <div class="container">
-    <p style="color:#f4bd50;font-weight:bold">WELCOME TO CASHSWAP</p>
+
+    <p style="color:#f4bd50;font-weight:bold">
+      WELCOME TO CASHSWAP
+    </p>
+
     <h1>Turn Gift Cards Into More Possibilities.</h1>
-    <p>Explore gift-card payout estimates and learn about the CashSwap card experience we are building.</p>
-    <a class="btn" href="#calculator">Calculate My Payout</a>
-    <a class="btn secondary" href="#how">Learn How It Works</a>
+
+    <p>
+      Explore gift-card payout estimates and learn about
+      the CashSwap card experience we are building.
+    </p>
+
+    <a class="btn" href="#calculator">
+      Calculate My Payout
+    </a>
+
+    <a class="btn secondary" href="#how">
+      Learn How It Works
+    </a>
+
   </div>
 </section>
 
+<!-- EXPERIENCE -->
 <section>
   <div class="container">
+
     <h2>The CashSwap Experience</h2>
+
     <div class="grid">
-      <article class="card"><h3>Gift Card Options</h3><p>Explore possible options for eligible gift cards and review terms before any transaction.</p></article>
-      <article class="card"><h3>Virtual Card</h3><p>A digital CashSwap card is planned for customer accounts.</p></article>
-      <article class="card"><h3>Physical Card</h3><p>A physical CashSwap card delivered by mail is planned.</p></article>
+
+      <article class="card">
+        <h3>Gift Card Options</h3>
+        <p>
+          Explore possible options for eligible gift cards
+          and review terms before any transaction.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Virtual Card</h3>
+        <p>
+          A digital CashSwap card is planned for customer accounts.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Physical Card</h3>
+        <p>
+          A physical CashSwap card delivered by mail is planned.
+        </p>
+      </article>
+
     </div>
   </div>
 </section>
 
+<!-- CALCULATOR -->
 <section id="calculator">
   <div class="container">
+
     <h2>Gift Card Payout Calculator</h2>
+
     <p>Use this calculator to see an illustrative estimate.</p>
+
     <div class="card">
+
       <label for="brand">Gift Card Brand</label>
+
       <select id="brand">
-        <option value="">Select a brand</option><option>Amazon</option><option>Walmart</option><option>Target</option><option>Best Buy</option><option>Apple</option><option>Google Play</option><option>Home Depot</option><option>Visa Gift Card</option><option>Mastercard Gift Card</option><option>Other</option>
+        <option value="">Select a brand</option>
+        <option>Amazon</option>
+        <option>Walmart</option>
+        <option>Target</option>
+        <option>Best Buy</option>
+        <option>Apple</option>
+        <option>Google Play</option>
+        <option>Home Depot</option>
+        <option>Visa Gift Card</option>
+        <option>Mastercard Gift Card</option>
+        <option>Other</option>
       </select>
+
       <label for="balance">Gift Card Balance ($)</label>
-      <input id="balance" type="number" min="0.01" max="100000" step="0.01" placeholder="Example: 100">
+
+      <input
+        id="balance"
+        type="number"
+        min="0.01"
+        max="100000"
+        step="0.01"
+        placeholder="Example: 100"
+      >
+
       <label for="rate">Illustrative Payout Rate</label>
-      <select id="rate"><option value="0.95">95% example</option><option value="0.90">90% example</option><option value="0.85">85% example</option><option value="0.80">80% example</option></select>
-      <button type="button" id="calculateButton">Calculate My Payout</button>
+
+      <select id="rate">
+        <option value="0.95">95% example</option>
+        <option value="0.90">90% example</option>
+        <option value="0.85">85% example</option>
+        <option value="0.80">80% example</option>
+      </select>
+
+      <button type="button" id="calculateButton">
+        Calculate My Payout
+      </button>
+
       <div class="result" id="result" hidden aria-live="polite">
-        <p id="brandResult"></p><p>Estimated payout</p><strong id="payout">$0.00</strong><p id="details"></p>
+
+        <p id="brandResult"></p>
+
+        <p>Estimated payout</p>
+
+        <strong id="payout">$0.00</strong>
+
+        <p id="details"></p>
+
       </div>
-      <p class="notice">Important: These rates are examples only, not confirmed CashSwap offers or guaranteed payouts. Actual rates, eligibility, and availability must be confirmed by CashSwap before any transaction. This calculator does not accept gift cards or issue payments.</p>
+
+      <p class="notice">
+        Important: These rates are examples only, not confirmed
+        CashSwap offers or guaranteed payouts. Actual rates,
+        eligibility, and availability must be confirmed by
+        CashSwap before any transaction. This calculator does
+        not accept gift cards or issue payments.
+      </p>
+
     </div>
   </div>
 </section>
 
+<!-- HOW IT WORKS -->
 <section id="how">
   <div class="container">
+
     <h2>How It Works</h2>
+
     <div class="grid">
-      <article class="card"><h3>01. Check Eligibility</h3><p>Review which gift-card types may be eligible when the service becomes available.</p></article>
-      <article class="card"><h3>02. Review the Offer</h3><p>Check the exact rate, fees, and terms before choosing to proceed.</p></article>
-      <article class="card"><h3>03. Follow the Instructions</h3><p>Use only the official CashSwap process if and when transactions become available.</p></article>
+
+      <article class="card">
+        <h3>01. Check Eligibility</h3>
+        <p>
+          Review which gift-card types may be eligible
+          when the service becomes available.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>02. Review the Offer</h3>
+        <p>
+          Check the exact rate, fees, and terms
+          before choosing to proceed.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>03. Follow the Instructions</h3>
+        <p>
+          Use only the official CashSwap process
+          if and when transactions become available.
+        </p>
+      </article>
+
     </div>
   </div>
 </section>
 
+<!-- CARDS -->
 <section id="cards">
   <div class="container">
+
     <h2>CashSwap Cards</h2>
-    <p>CashSwap card features are planned and are not currently available to order or use.</p>
+
+    <p>
+      CashSwap card features are planned and are not
+      currently available to order or use.
+    </p>
+
     <div class="grid">
-      <article class="card"><h3>Standard Physical Card</h3><div class="price">First card planned free</div><p>The first standard physical card is planned to be free. Availability and shipping terms have not yet been announced.</p></article>
-      <article class="card"><h3>Customized Card</h3><div class="price">$10 planned</div><p>Customized card designs are planned at $10. Final pricing and availability will be confirmed before launch.</p></article>
-      <article class="card"><h3>Virtual Card</h3><div class="price">Planned</div><p>A virtual card is planned as part of the customer account experience. It is not active yet.</p></article>
+
+      <article class="card">
+        <h3>Standard Physical Card</h3>
+
+        <div class="price">First card planned free</div>
+
+        <p>
+          The first standard physical card is planned
+          to be free. Availability and shipping terms
+          have not yet been announced.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Customized Card</h3>
+
+        <div class="price">$10 planned</div>
+
+        <p>
+          Customized card designs are planned at $10.
+          Final pricing and availability will be confirmed
+          before launch.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Virtual Card</h3>
+
+        <div class="price">Planned</div>
+
+        <p>
+          A virtual card is planned as part of the
+          customer account experience. It is not active yet.
+        </p>
+      </article>
+
     </div>
   </div>
 </section>
 
+<!-- ACCOUNT -->
 <section id="account">
   <div class="container">
+
     <h2>Your CashSwap Account</h2>
+
     <div class="card">
+
       <h3>Customer accounts are coming</h3>
-      <p>We are planning an account area where customers can manage their information and, when launched, access eligible virtual-card and physical-card services.</p>
-      <p class="notice">Account registration, card issuance, and payout services are not active on this website yet. Please do not submit passwords, payment information, or gift-card numbers through the contact form.</p>
+
+      <p>
+        We are planning an account area where customers
+        can manage their information and, when launched,
+        access eligible virtual-card and physical-card services.
+      </p>
+
+      <p class="notice">
+        Account registration, card issuance, and payout
+        services are not active on this website yet.
+        Please do not submit passwords, payment information,
+        or gift-card numbers through the contact form.
+      </p>
+
     </div>
   </div>
 </section>
 
+<!-- FAQ -->
 <section id="faq">
   <div class="container">
+
     <h2>Frequently Asked Questions</h2>
-    <details><summary>Can I sell or exchange a gift card right now?</summary><p>This website currently provides an illustrative calculator and information only. Do not send gift-card details. Transaction services must be officially announced before use.</p></details>
-    <details><summary>Are the calculator rates guaranteed?</summary><p>No. The rates are examples to demonstrate the calculator. They are not offers or guaranteed payout amounts.</p></details>
-    <details><summary>Is the first physical card free?</summary><p>The first standard physical card is planned to be free. The card program is not live yet and final terms will be announced before launch.</p></details>
-    <details><summary>How much will a customized card cost?</summary><p>The current plan is $10 for a customized card, subject to final launch terms and availability.</p></details>
-    <details><summary>Will there be a virtual card?</summary><p>A virtual card is planned for customer accounts, but it is not available yet.</p></details>
-    <details><summary>How can I contact CashSwap?</summary><p>Use the contact form below. Do not include passwords, gift-card numbers or PINs, or payment-card information.</p></details>
+
+    <details>
+      <summary>Can I sell or exchange a gift card right now?</summary>
+      <p>
+        This website currently provides an illustrative
+        calculator and information only. Do not send
+        gift-card details. Transaction services must be
+        officially announced before use.
+      </p>
+    </details>
+
+    <details>
+      <summary>Are the calculator rates guaranteed?</summary>
+      <p>
+        No. The rates are examples to demonstrate the
+        calculator. They are not offers or guaranteed
+        payout amounts.
+      </p>
+    </details>
+
+    <details>
+      <summary>Is the first physical card free?</summary>
+      <p>
+        The first standard physical card is planned
+        to be free. The card program is not live yet
+        and final terms will be announced before launch.
+      </p>
+    </details>
+
+    <details>
+      <summary>How much will a customized card cost?</summary>
+      <p>
+        The current plan is $10 for a customized card,
+        subject to final launch terms and availability.
+      </p>
+    </details>
+
+    <details>
+      <summary>Will there be a virtual card?</summary>
+      <p>
+        A virtual card is planned for customer accounts,
+        but it is not available yet.
+      </p>
+    </details>
+
+    <details>
+      <summary>How can I contact CashSwap?</summary>
+      <p>
+        Use the contact form below. Do not include
+        passwords, gift-card numbers or PINs,
+        or payment-card information.
+      </p>
+    </details>
+
   </div>
 </section>
 
+<!-- CONTACT FORM -->
 <section id="contact">
   <div class="container">
+
     <h2>Contact CashSwap</h2>
+
     <p>Send a question or message to the CashSwap team.</p>
+
     <div class="card">
+
       <form id="contactForm">
+
         <label for="name">Your Name</label>
-        <input id="name" name="name" type="text" maxlength="100" autocomplete="name" required>
+
+        <input
+          id="name"
+          name="name"
+          type="text"
+          maxlength="100"
+          autocomplete="name"
+          required
+        >
+
         <label for="email">Email Address</label>
-        <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+
+        <input
+          id="email"
+          name="email"
+          type="email"
+          maxlength="254"
+          autocomplete="email"
+          required
+        >
+
         <label for="message">Your Message</label>
-        <textarea id="message" name="message" maxlength="3000" required placeholder="How can we help? Please do not include gift-card numbers, PINs, passwords, or payment details."></textarea>
-        <button id="sendButton" type="submit">Send Message</button>
-        <p class="status" id="formStatus" role="status" aria-live="polite"></p>
+
+        <textarea
+          id="message"
+          name="message"
+          maxlength="3000"
+          required
+          placeholder="How can we help? Please do not include gift-card numbers, PINs, passwords, or payment details."
+        ></textarea>
+
+        <button id="sendButton" type="submit">
+          Send Message
+        </button>
+
+        <p
+          class="status"
+          id="formStatus"
+          role="status"
+          aria-live="polite"
+        ></p>
+
       </form>
-      <p class="notice">Never send gift-card numbers or PINs, passwords, or payment-card details through this form.</p>
+
+      <p class="notice">
+        Never send gift-card numbers or PINs, passwords,
+        or payment-card details through this form.
+      </p>
+
     </div>
   </div>
 </section>
+
 </main>
 
+<!-- FOOTER -->
 <footer>
   <div class="container">
+
     <div class="logo">CASH<span>SWAP</span></div>
+
     <p>CashSwap — building more possibilities.</p>
-    <p><small>© <span id="year"></span> CashSwap. All rights reserved. Services and card features described as planned are not currently active.</small></p>
+
+    <p>
+      <small>
+        © <span id="year"></span> CashSwap.
+        All rights reserved. Services and card features
+        described as planned are not currently active.
+      </small>
+    </p>
+
   </div>
 </footer>
 
+<!-- ALL WEBSITE JAVASCRIPT -->
 <script>
+"use strict";
 
-// CashSwap Supabase connection
-const SUPABASE_URL = "https://rvlwcbhrcazspusntzin.supabase.co";
+/* =====================================
+   1. CASHSWAP SUPABASE CONFIGURATION
+===================================== */
 
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_P7bq1oa5Fbb4QPRCcvX0Xg_BoBGtAl3";
+const SUPABASE_URL =
+  "https://rvlwcbhrcazspusntzin.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_P7bq1oa5Fbb4QPRCcvX0Xg_BoBGtAl3";
 
 let cashswapSupabase = null;
 
-if (window.supabase) {
-  cashswapSupabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
-("calculateButton").addEventListener("click", function () {
-  const brand = document.getElementById("brand").value;
-  const balance = Number(document.getElementById("balance").value);
-  const rate = Number(document.getElementById("rate").value);
-  const result = document.getElementById("result");
+try {
 
-  if (!brand) { alert("Please select a gift card brand."); return; }
-  if (!Number.isFinite(balance) || balance <= 0 || balance > 100000) {
-    alert("Please enter a valid balance greater than $0 and no more than $100,000.");
+  if (
+    window.supabase &&
+    typeof window.supabase.createClient === "function"
+  ) {
+
+    cashswapSupabase = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+  } else {
+
+    console.error(
+      "CashSwap: Supabase library did not load."
+    );
+
+  }
+
+} catch (error) {
+
+  console.error(
+    "CashSwap Supabase initialization error:",
+    error
+  );
+
+}
+
+
+/* =====================================
+   2. FOOTER YEAR
+===================================== */
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+
+/* =====================================
+   3. GIFT CARD CALCULATOR
+===================================== */
+
+const calculateButton =
+  document.getElementById("calculateButton");
+
+calculateButton.addEventListener("click", function () {
+
+  const brand =
+    document.getElementById("brand").value;
+
+  const balance =
+    Number(document.getElementById("balance").value);
+
+  const rate =
+    Number(document.getElementById("rate").value);
+
+  const result =
+    document.getElementById("result");
+
+  if (!brand) {
+    alert("Please select a gift card brand.");
+    return;
+  }
+
+  if (
+    !Number.isFinite(balance) ||
+    balance <= 0 ||
+    balance > 100000
+  ) {
+    alert(
+      "Please enter a valid balance greater than $0 and no more than $100,000."
+    );
+    return;
+  }
+
+  if (
+    !Number.isFinite(rate) ||
+    rate <= 0 ||
+    rate > 1
+  ) {
+    alert("Please select a valid payout rate.");
     return;
   }
 
   const estimate = balance * rate;
-  document.getElementById("brandResult").textContent = brand + " gift card";
-  document.getElementById("payout").textContent = estimate.toLocaleString("en-US", {style:"currency",currency:"USD"});
+
+  document.getElementById("brandResult").textContent =
+    brand + " gift card";
+
+  document.getElementById("payout").textContent =
+    estimate.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD"
+    });
+
   document.getElementById("details").textContent =
-    "Illustrative example: " + (rate * 100).toFixed(0) + "% of " +
-    balance.toLocaleString("en-US", {style:"currency",currency:"USD"}) +
+    "Illustrative example: " +
+    (rate * 100).toFixed(0) +
+    "% of " +
+    balance.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD"
+    }) +
     ". This is not an actual offer or payment commitment.";
+
   result.hidden = false;
+
 });
 
-document.getElementById("contactForm").addEventListener("submit", async function (event) {
-  event.preventDefault();
-  const status = document.getElementById("formStatus");
-  const button = document.getElementById("sendButton");
-  const name = document.getElementById("name").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const message = document.getElementById("message").value.trim();
 
-  if (!name || !email || !message) {
-    status.textContent = "Please complete all fields.";
-    return;
-  }
+/* =====================================
+   4. CASHSWAP CONTACT FORM
+===================================== */
 
-  if (!cashswapSupabase) {
-    status.textContent = "The contact form is not connected yet. Add your Supabase publishable key in the website code, then try again.";
-    return;
-  }
+const contactForm =
+  document.getElementById("contactForm");
 
-  button.disabled = true;
-  button.textContent = "Sending...";
-  status.textContent = "";
+const sendButton =
+  document.getElementById("sendButton");
 
-  try {
-    const { error } = await cashswapSupabase
-      .from("contact_messages")
-      .insert([{ name: name, email: email, message: message }]);
+const formStatus =
+  document.getElementById("formStatus");
 
-    if (error) {
-      console.error("CashSwap contact form error:", error);
-      status.textContent = "Your message could not be sent. Please try again later.";
-    } else {
-      status.textContent = "Thank you! Your message has been sent.";
-      document.getElementById("contactForm").reset();
+let isSubmitting = false;
+
+
+/* Display contact form messages */
+
+function showContactStatus(message, type) {
+
+  formStatus.textContent = message;
+
+  formStatus.className = "status " + type;
+
+}
+
+
+/* Handle contact submissions */
+
+contactForm.addEventListener(
+  "submit",
+  async function (event) {
+
+    event.preventDefault();
+
+    /* Prevent duplicate submissions */
+
+    if (isSubmitting) {
+      return;
     }
-  } catch (error) {
-    console.error("CashSwap contact form error:", error);
-    status.textContent = "Something went wrong. Please try again later.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "Send Message";
-  }
-});
-</script>
+
+    /* Check required fields and email format */
+
+    if (!contactForm.reportValidity()) {
+      return;
+    }
+
+    /* Collect customer information */
+
+    const name =
+      document.getElementById("name").value.trim();
+
+    const email =
+      document.getElementById("email").value.trim();
+
+    const message =
+      document.getElementById("message").value.trim();
 
 
-  const button = document.getElementById("sendButton");
-  const status = document.getElementById("formStatus");
+    /* Validate information */
 
-  button.disabled = true;
-  button.textContent = "Sending...";
-  status.textContent = "";
+    if (!name || !email || !message) {
 
-  const name = document.getElementById("name").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const message = document.getElementById("message").value.trim();
+      showContactStatus(
+        "Please complete all fields.",
+        "error"
+      );
 
-  try {
-    const response = await fetch(
-      "https://rvlwcbhrcazspusntzin.supabase.co/rest/v1/contact_messages",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": "YOUR_SUPABASE_PUBLISHABLE_KEY",
-          "Authorization": "Bearer YOUR_SUPABASE_PUBLISHABLE_KEY",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
+      return;
+    }
+
+    if (
+      name.length > 100 ||
+      email.length > 254 ||
+      message.length > 3000
+    ) {
+
+      showContactStatus(
+        "One or more fields exceed the allowed length.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    /* Check Supabase connection */
+
+    if (!cashswapSupabase) {
+
+      showContactStatus(
+        "The contact service could not connect. Please refresh the page and try again.",
+        "error"
+      );
+
+      return;
+    }
+
+
+    /* Begin submission */
+
+    isSubmitting = true;
+
+    sendButton.disabled = true;
+
+    sendButton.textContent = "Sending...";
+
+    showContactStatus(
+      "Sending your message securely...",
+      ""
+    );
+
+
+    try {
+
+      /* Send exactly one insert request to Supabase */
+
+      const { error } = await cashswapSupabase
+        .from("contact_messages")
+        .insert({
           name: name,
           email: email,
           message: message
-        })
-      }
-    );
+        });
 
-    if (!response.ok) {
-      throw new Error(await response.text());
+
+      /* Check the database response */
+
+      if (error) {
+
+        console.error(
+          "CashSwap database submission error:",
+          error
+        );
+
+        throw error;
+
+      }
+
+
+      /* Confirm only after successful database response */
+
+      showContactStatus(
+        "Thank you! Your message has been sent successfully.",
+        "success"
+      );
+
+      /* Clear the form after successful submission */
+
+      contactForm.reset();
+
+
+    } catch (error) {
+
+      console.error(
+        "CashSwap contact form error:",
+        error
+      );
+
+      let errorMessage =
+        "Your message could not be sent. Please try again later.";
+
+      if (
+        error &&
+        (
+          error.code === "42501" ||
+          error.code === "PGRST301" ||
+          /row.level security|permission denied|not allowed|policy/i.test(
+            error.message || ""
+          )
+        )
+      ) {
+
+        errorMessage =
+          "The database is blocking contact submissions. Please contact the website administrator.";
+
+      } else if (
+        error &&
+        (
+          error.code === "42P01" ||
+          error.code === "PGRST205"
+        )
+      ) {
+
+        errorMessage =
+          "The contact message database table could not be found. Please contact the website administrator.";
+
+      } else if (
+        !navigator.onLine
+      ) {
+
+        errorMessage =
+          "You appear to be offline. Check your internet connection and try again.";
+
+      }
+
+      showContactStatus(
+        errorMessage,
+        "error"
+      );
+
+    } finally {
+
+      /* Always restore the send button */
+
+      isSubmitting = false;
+
+      sendButton.disabled = false;
+
+      sendButton.textContent = "Send Message";
+
     }
 
-    status.textContent = "Message sent successfully!";
-    this.reset();
-
-  } catch (error) {
-    status.textContent = "Message could not be sent. Please try again.";
-    console.error(error);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Send Message";
   }
-});
+);
+
 </script>
+
 </body>
 </html>
